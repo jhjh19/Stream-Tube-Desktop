@@ -766,6 +766,7 @@ impl SettingsPage {
             .child(row("Loop videos by default", "", switch("loop", s.loop_video, |s, v| s.loop_video = v, cx), cx))
             .child(row("Audio only mode", "", switch("ao", s.audio_only, |s, v| s.audio_only = v, cx), cx))
             .child(row("Hardware decoding", "Takes effect after restart", switch("hw", s.hwdec, |s, v| s.hwdec = v, cx), cx))
+            .child(row("Read further ahead", "Buffer about 20 minutes of the video instead of 40 seconds, so a network hiccup doesn't stop playback. Uses up to ~700 MB more memory; takes effect from the next video", switch("rfa", s.read_further_ahead, |s, v| s.read_further_ahead = v, cx), cx))
             .child(row("Captions on by default", "", switch("cc", s.captions_enabled, |s, v| s.captions_enabled = v, cx), cx))
             .child(row("Caption language", "Preferred subtitle track", self.dropdown("dd-cap", crate::locale::CAPTION_LANGUAGES, s.captions_lang.clone(), |s, v| s.captions_lang = v, cx), cx))
             .child(row("Caption size", "", self.choice("capsize", CAPTION_SIZES, s.caption_size, |s, v| s.caption_size = v, cx), cx))

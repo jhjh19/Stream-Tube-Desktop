@@ -46,6 +46,8 @@ pub struct Settings {
     pub resume_playback: bool,
     pub volume: f64,
     pub hwdec: bool,
+    /// Buffer ~20 minutes ahead instead of 40 s (uses more memory)
+    pub read_further_ahead: bool,
     pub audio_only: bool,
     pub captions_enabled: bool,
     pub captions_lang: String,
@@ -198,6 +200,7 @@ impl Default for Settings {
             resume_playback: true,
             volume: 80.0,
             hwdec: true,
+            read_further_ahead: false,
             audio_only: false,
             captions_enabled: false,
             captions_lang: "en".into(),

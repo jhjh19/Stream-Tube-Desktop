@@ -388,9 +388,14 @@ impl Player {
             ("input-vo-keyboard", "no"),
             ("osc", "no"),
             ("cache", "yes"),
-            ("demuxer-max-bytes", "48MiB"),
+            // Settings → Player → Read further ahead: keep ~20 minutes of the
+            // video buffered instead of 40 s, at the cost of up to ~700 MB more
+            // memory at high bitrates. The byte cap bounds it either way.
+            // Same feature as TubeHaus's "Read further ahead"
+            // (https://github.com/biolend83/tubehaus), adapted to libmpv.
+            ("demuxer-max-bytes", if s.read_further_ahead { "700MiB" } else { "48MiB" }),
             ("demuxer-max-back-bytes", BACK_CACHE_SIZE),
-            ("demuxer-readahead-secs", "40"),
+            ("demuxer-readahead-secs", if s.read_further_ahead { "1200" } else { "40" }),
             ("network-timeout", "20"),
             ("user-agent", ua),
             ("volume", &vol),
@@ -1344,8 +1349,14 @@ impl Player {
             opts.push("demuxer-lavf-analyzeduration=0.8".into());
         }
         // Bound network readahead so previously buffered ranges survive a seek.
+        // "Read further ahead" trades range retention for a ~20 minute buffer.
+        // All bounds go here (not just cache-secs) as file-local options so the
+        // setting takes effect on the next video in both directions, even
+        // though the mpv engine itself was created earlier.
         if !info.is_live {
-            opts.push("cache-secs=40".into());
+            let long = crate::store::settings_snapshot().read_further_ahead;
+            opts.push(format!("cache-secs={}", if long { 1200 } else { 40 }));
+            opts.push(format!("demuxer-max-bytes={}", if long { "700MiB" } else { "48MiB" }));
         }
         if let Some(t) = start.filter(|t| *t > 0.0) {
             opts.push(format!("start={t}"));
